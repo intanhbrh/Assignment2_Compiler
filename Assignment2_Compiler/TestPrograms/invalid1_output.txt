@@ -1,0 +1,139 @@
+========== COMPILATION RESULTS ==========
+
+Source File: C:\Users\intan\Desktop\Programming Language\SimpleCompiler\TestPrograms\invalid1.txt
+Date: 12/19/2025 12:11:12 PM
+
+========== TOKENS ==========
+========== TOKENS ==========
+Token(STUDENT_CODE, "467")
+Token(BEGIN, "[b")
+Token(CLASS_KW, "[c")
+Token(IDENTIFIER, "la1")
+Token(KEYWORD_INT, "int")
+Token(IDENTIFIER, "la2")
+Token(SEMICOLON, ";")
+Token(KEYWORD_PUB, "pub")
+Token(KEYWORD_INT, "int")
+Token(IDENTIFIER, "la3")
+Token(LPAREN, "(")
+Token(IDENTIFIER, "la4")
+Token(RPAREN, ")")
+Token(BEGIN, "[b")
+Token(IDENTIFIER, "la4")
+Token(ASSIGN, "=")
+Token(DIGIT, "0")
+Token(SEMICOLON, ";")
+Token(IF_KW, "[i")
+Token(LPAREN, "(")
+Token(DIGIT, "1")
+Token(LESS_THAN, "lal")
+Token(DIGIT, "0")
+Token(RPAREN, ")")
+Token(IDENTIFIER, "la4")
+Token(ASSIGN, "=")
+Token(DIGIT, "1")
+Token(SEMICOLON, ";")
+Token(END, "[e")
+Token(END, "[e")
+========== END OF TOKENS ==========
+
+PARSE TREE:
+
+<program>
+  Terminal: Token(STUDENT_CODE, "467")
+  Terminal: Token(BEGIN, "[b")
+  <classes>
+    <class>
+      Terminal: Token(CLASS_KW, "[c")
+      Terminal: Token(IDENTIFIER, "la1")
+      <variable_decls>
+        <variable_decl>
+          <type>
+            Terminal: Token(KEYWORD_INT, "int")
+          Terminal: Token(IDENTIFIER, "la2")
+          Terminal: Token(SEMICOLON, ";")
+        <variable_decls_tail> -> ε
+      <method_decls>
+        <method_decl>
+          <method_header>
+            <modifier>
+              Terminal: Token(KEYWORD_PUB, "pub")
+            <type>
+              Terminal: Token(KEYWORD_INT, "int")
+            Terminal: Token(IDENTIFIER, "la3")
+            Terminal: Token(LPAREN, "(")
+            <parameters>
+              Terminal: Token(IDENTIFIER, "la4")
+              <parameters_tail> -> ε
+            Terminal: Token(RPAREN, ")")
+          <method_body>
+            Terminal: Token(BEGIN, "[b")
+            <statements>
+              <statement>
+                Terminal: Token(IDENTIFIER, "la4")
+                Terminal: Token(ASSIGN, "=")
+                <expression>
+                  <term>
+                    <factor>
+                      <num>
+                        <digit>
+                          Terminal: Token(DIGIT, "0")
+                        <num_tail> -> ε
+                    <term_tail> -> ε
+                  <expression_tail> -> ε
+                Terminal: Token(SEMICOLON, ";")
+              <statement>
+                Terminal: Token(IF_KW, "[i")
+                Terminal: Token(LPAREN, "(")
+                <condition>
+                  <expression>
+                    <term>
+                      <factor>
+                        <num>
+                          <digit>
+                            Terminal: Token(DIGIT, "1")
+                          <num_tail> -> ε
+                      <term_tail> -> ε
+                    <expression_tail> -> ε
+                  <compare_op>
+                    Terminal: Token(LESS_THAN, "lal")
+                  <expression>
+                    <term>
+                      <factor>
+                        <num>
+                          <digit>
+                            Terminal: Token(DIGIT, "0")
+                          <num_tail> -> ε
+                      <term_tail> -> ε
+                    <expression_tail> -> ε
+                Terminal: Token(RPAREN, ")")
+                <statements>
+                  <statement>
+                    Terminal: Token(IDENTIFIER, "la4")
+                    Terminal: Token(ASSIGN, "=")
+                    <expression>
+                      <term>
+                        <factor>
+                          <num>
+                            <digit>
+                              Terminal: Token(DIGIT, "1")
+                            <num_tail> -> ε
+                        <term_tail> -> ε
+                      <expression_tail> -> ε
+                    Terminal: Token(SEMICOLON, ";")
+                  <statements_tail> -> ε
+                Terminal: Token(END, "[e")
+              <statements_tail> -> ε
+            Terminal: Token(END, "[e")
+        <method_decls_tail> -> ε
+      *** Error at position: Expected END but found EOF ('') ***
+
+========================================
+PARSING FAILED!
+========================================
+
+
+========== MESSAGES ==========
+SYNTAX ERRORS:
+Error at position: Expected END but found EOF ('')
+

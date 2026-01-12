@@ -1,0 +1,37 @@
+==========================================
+COMPILER OUTPUT
+==========================================
+Input file: TestPrograms/valid3.txt
+==========================================
+PARSING...
+Illegal character: <2> at line 3, column 7
+Variable: int la
+Illegal character: <3> at line 4, column 7
+Variable: str la
+Illegal character: <4> at line 5, column 11
+Illegal character: <5> at line 5, column 16
+Illegal character: <6> at line 5, column 21
+Parameter: la
+Parameter: la
+Method: pub int la
+Illegal character: <5> at line 7, column 3
+Assignment statement
+Condition
+Illegal character: <6> at line 9, column 3
+Assignment statement
+Illegal character: <6> at line 11, column 3
+Assignment statement
+If-else statement
+Class: la1
+
+Program parsed successfully!
+
+========== THREE-ADDRESS CODE ==========
+la = 0
+la = 1
+la = 0
+========================================
+
+==========================================
+PARSING COMPLETED SUCCESSFULLY!
+==========================================

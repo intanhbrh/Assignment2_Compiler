@@ -1,0 +1,167 @@
+package compiler;
+
+import java_cup.runtime.*;
+
+parser code {:
+    public CodeGenerator codeGen = new CodeGenerator();
+    
+    public void syntax_error(Symbol cur_token) {
+        report_error("Syntax error at line " + (cur_token.left+1) + 
+                    ", column " + (cur_token.right+1), null);
+    }
+    
+    public void report_error(String message, Object info) {
+        System.err.println(message);
+    }
+:};
+
+terminal STUDENT_CODE, BEGIN, END, CLASS_KW, IF_KW, ELSE_KW;
+terminal PUB, PRI, INT, STR;
+terminal ASSIGN, PLUS, MULTIPLY;
+terminal LESS_THAN, GREATER_THAN, LESS_EQUAL, NOT_EQUAL;
+terminal LPAREN, RPAREN, SEMICOLON, COMMA;
+terminal String IDENTIFIER, DIGIT;
+
+non terminal program, classes, classes_tail, class_decl;
+non terminal variable_decls, variable_decls_tail, variable_decl;
+non terminal method_decls, method_decls_tail, method_decl;
+non terminal method_header, method_body;
+non terminal modifier, type_spec;
+non terminal parameters, parameters_tail;
+non terminal statements, statements_tail, statement;
+non terminal String expression, term, factor, num, num_tail;
+non terminal condition, relop;
+
+precedence left PLUS;
+precedence left MULTIPLY;
+
+start with program;
+
+program ::= STUDENT_CODE BEGIN classes END
+            {: 
+                System.out.println("\nProgram parsed successfully!");
+                parser.codeGen.printCode();
+            :}
+          ;
+
+classes ::= class_decl classes_tail
+          ;
+
+classes_tail ::= class_decl classes_tail
+               | /* empty */
+               ;
+
+class_decl ::= CLASS_KW IDENTIFIER:name variable_decls method_decls END
+               {: System.out.println("Class: " + name); :}
+             ;
+
+variable_decls ::= variable_decl variable_decls_tail
+                 | /* empty */
+                 ;
+
+variable_decls_tail ::= variable_decl variable_decls_tail
+                      | /* empty */
+                      ;
+
+variable_decl ::= type_spec:t IDENTIFIER:name SEMICOLON
+                  {: System.out.println("Variable: " + t + " " + name); :}
+                ;
+
+method_decls ::= method_decl method_decls_tail
+               | /* empty */
+               ;
+
+method_decls_tail ::= method_decl method_decls_tail
+                    | /* empty */
+                    ;
+
+method_decl ::= method_header method_body
+              ;
+
+method_header ::= modifier:m type_spec:t IDENTIFIER:name LPAREN parameters RPAREN
+                  {: System.out.println("Method: " + m + " " + t + " " + name); :}
+                ;
+
+modifier ::= PUB {: RESULT = "pub"; :}
+           | PRI {: RESULT = "pri"; :}
+           ;
+
+type_spec ::= INT {: RESULT = "int"; :}
+            | STR {: RESULT = "str"; :}
+            ;
+
+parameters ::= IDENTIFIER:name parameters_tail
+               {: System.out.println("Parameter: " + name); :}
+             | /* empty */
+             ;
+
+parameters_tail ::= COMMA IDENTIFIER:name parameters_tail
+                    {: System.out.println("Parameter: " + name); :}
+                  | /* empty */
+                  ;
+
+method_body ::= BEGIN statements END
+              ;
+
+statements ::= statement statements_tail
+             | /* empty */
+             ;
+
+statements_tail ::= statement statements_tail
+                  | /* empty */
+                  ;
+
+statement ::= IDENTIFIER:id ASSIGN expression:expr SEMICOLON
+              {: 
+                  parser.codeGen.emit(id + " = " + expr);
+                  System.out.println("Assignment statement");
+              :}
+            | IF_KW LPAREN condition RPAREN statements ELSE_KW statements END
+              {: System.out.println("If-else statement"); :}
+            | IF_KW LPAREN condition RPAREN statements END
+              {: System.out.println("If statement"); :}
+            ;
+
+expression ::= expression:e1 PLUS term:t
+               {:
+                   String temp = parser.codeGen.newTemp();
+                   parser.codeGen.emit(temp + " = " + e1 + " + " + t);
+                   RESULT = temp;
+               :}
+             | term:t
+               {: RESULT = t; :}
+             ;
+
+term ::= term:t MULTIPLY factor:f
+         {:
+             String temp = parser.codeGen.newTemp();
+             parser.codeGen.emit(temp + " = " + t + " * " + f);
+             RESULT = temp;
+         :}
+       | factor:f
+         {: RESULT = f; :}
+       ;
+
+factor ::= num:n
+           {: RESULT = n; :}
+         ;
+
+num ::= DIGIT:d num_tail:nt
+        {: RESULT = d + nt; :}
+      ;
+
+num_tail ::= DIGIT:d num_tail:nt
+             {: RESULT = d + nt; :}
+           | /* empty */
+             {: RESULT = ""; :}
+           ;
+
+condition ::= expression:e1 relop expression:e2
+              {: System.out.println("Condition"); :}
+            ;
+
+relop ::= LESS_THAN 
+        | GREATER_THAN 
+        | LESS_EQUAL 
+        | NOT_EQUAL 
+        ;

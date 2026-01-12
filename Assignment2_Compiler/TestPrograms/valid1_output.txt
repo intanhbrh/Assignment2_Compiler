@@ -1,0 +1,39 @@
+========== COMPILATION RESULTS ==========
+
+Source File: C:\Users\intan\Desktop\Programming Language\SimpleCompiler\TestPrograms\valid1.txt
+Date: 12/19/2025 12:02:59 PM
+
+========== TOKENS ==========
+========== TOKENS ==========
+Token(STUDENT_CODE, "467")
+Token(BEGIN, "[b")
+Token(CLASS_KW, "[c")
+Token(IDENTIFIER, "la1")
+Token(END, "[e")
+Token(END, "[e")
+========== END OF TOKENS ==========
+
+PARSE TREE:
+
+<program>
+  Terminal: Token(STUDENT_CODE, "467")
+  Terminal: Token(BEGIN, "[b")
+  <classes>
+    <class>
+      Terminal: Token(CLASS_KW, "[c")
+      Terminal: Token(IDENTIFIER, "la1")
+      <variable_decls>
+        <variable_decls> -> ε
+      <method_decls>
+        <method_decls> -> ε
+      Terminal: Token(END, "[e")
+    <classes_tail> -> ε
+  Terminal: Token(END, "[e")
+
+========================================
+PARSING COMPLETED SUCCESSFULLY!
+========================================
+
+
+========== MESSAGES ==========
+Compilation completed successfully! No errors found.

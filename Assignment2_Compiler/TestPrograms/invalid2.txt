@@ -1,0 +1,9 @@
+467 [b 
+[c la1
+int la2;
+pub int la3 (la4)
+[b
+la4 = @;
+[e
+[e
+[e
