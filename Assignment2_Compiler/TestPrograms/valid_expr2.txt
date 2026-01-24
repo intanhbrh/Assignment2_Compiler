@@ -1,0 +1,10 @@
+467 [b
+[c la1
+pub int compute ( la0 )
+[b
+[i ( 0 lal 1 )
+la0 = 1;
+[e
+[e
+[e
+[e

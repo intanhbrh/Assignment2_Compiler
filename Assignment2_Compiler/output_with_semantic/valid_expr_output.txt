@@ -1,0 +1,29 @@
+==========================================
+COMPILER OUTPUT
+==========================================
+Input file: TestPrograms/valid_expr.txt
+==========================================
+PARSING...
+Variable: int la0
+Method: pub int compute
+Assignment statement
+Assignment statement
+Assignment statement
+Class: la1
+
+Program parsed successfully!
+
+========== THREE-ADDRESS CODE ==========
+t0 = 1 + 0
+la0 = t0
+t1 = 0 * 1
+t2 = 1 + t1
+la0 = t2
+t3 = 1 * 0
+t4 = t3 + 1
+la0 = t4
+========================================
+
+==========================================
+PARSING COMPLETED SUCCESSFULLY!
+==========================================

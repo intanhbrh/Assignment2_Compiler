@@ -6,6 +6,7 @@
 package compiler;
 
 import java_cup.runtime.*;
+import java.util.ArrayList;
 import java_cup.runtime.XMLElement;
 
 /** CUP v0.11b 20160615 (GIT 4ac7450) generated parser.
@@ -194,6 +195,39 @@ public class parser extends java_cup.runtime.lr_parser {
 
 
     public CodeGenerator codeGen = new CodeGenerator();
+    private StringBuilder parseTree = new StringBuilder();
+    private int indentLevel = 0;
+    
+    private void addToTree(String text) {
+        for (int i = 0; i < indentLevel; i++) {
+            parseTree.append("  ");
+        }
+        parseTree.append(text).append("\n");
+    }
+    
+    private void enterProduction(String production) {
+        addToTree("<" + production + ">");
+        indentLevel++;
+    }
+    
+    private void exitProduction() {
+        indentLevel--;
+    }
+    
+    // FIX: Changed parameter type from Symbol to String
+    private void addTerminal(String value, String name) {
+        addToTree("Terminal: " + name + " (\"" + value + "\")");
+    }
+    
+    private void addTerminal(String name) {
+        addToTree("Terminal: " + name);
+    }
+    
+    public void printParseTree() {
+        System.out.println("\n========== PARSE TREE ==========");
+        System.out.println(parseTree.toString());
+        System.out.println("================================\n");
+    }
     
     public void syntax_error(Symbol cur_token) {
         report_error("Syntax error at line " + (cur_token.left+1) + 
@@ -247,8 +281,25 @@ class CUP$parser$actions {
           case 1: // program ::= STUDENT_CODE BEGIN classes END 
             {
               Object RESULT =null;
+		int sleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).left;
+		int sright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).right;
+		Object s = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-3)).value;
+		int bleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int bright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object b = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int eleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object e = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		 
+                parser.enterProduction("program");
+                parser.addTerminal("STUDENT_CODE (\"467\")");
+                parser.addTerminal("BEGIN (\"[b\")");
+                parser.addToTree("<classes>");
+                parser.addTerminal("END (\"[e\")");
+                parser.exitProduction();
+                
                 System.out.println("\nProgram parsed successfully!");
+                parser.printParseTree();
                 parser.codeGen.printCode();
             
               CUP$parser$result = parser.getSymbolFactory().newSymbol("program",0, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
@@ -277,7 +328,9 @@ class CUP$parser$actions {
           case 4: // classes_tail ::= 
             {
               Object RESULT =null;
-
+		 
+                     parser.addToTree("<classes_tail> -> ε");
+                 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("classes_tail",2, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -286,10 +339,26 @@ class CUP$parser$actions {
           case 5: // class_decl ::= CLASS_KW IDENTIFIER variable_decls method_decls END 
             {
               Object RESULT =null;
+		int cleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).left;
+		int cright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).right;
+		Object c = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-4)).value;
 		int nameleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).left;
 		int nameright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).right;
 		String name = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-3)).value;
-		 System.out.println("Class: " + name); 
+		int eleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object e = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                   parser.enterProduction("class");
+                   parser.addTerminal("CLASS_KW (\"[c\")");
+                   parser.addTerminal(name, "IDENTIFIER");  // FIX: name is already a String
+                   parser.addToTree("<variable_decls>");
+                   parser.addToTree("<method_decls>");
+                   parser.addTerminal("END (\"[e\")");
+                   parser.exitProduction();
+                   
+                   System.out.println("Class: " + name);
+               
               CUP$parser$result = parser.getSymbolFactory().newSymbol("class_decl",3, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -307,7 +376,9 @@ class CUP$parser$actions {
           case 7: // variable_decls ::= 
             {
               Object RESULT =null;
-
+		 
+                       parser.addToTree("<variable_decls> -> ε");
+                   
               CUP$parser$result = parser.getSymbolFactory().newSymbol("variable_decls",4, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -325,7 +396,9 @@ class CUP$parser$actions {
           case 9: // variable_decls_tail ::= 
             {
               Object RESULT =null;
-
+		 
+                            parser.addToTree("<variable_decls_tail> -> ε");
+                        
               CUP$parser$result = parser.getSymbolFactory().newSymbol("variable_decls_tail",5, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -340,7 +413,18 @@ class CUP$parser$actions {
 		int nameleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
 		int nameright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
 		String name = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
-		 System.out.println("Variable: " + t + " " + name); 
+		int sleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int sright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object s = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                      parser.enterProduction("variable_decl");
+                      parser.addToTree("<type> (" + t + ")");
+                      parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                      parser.addTerminal("SEMICOLON (\";\")");
+                      parser.exitProduction();
+                      
+                      System.out.println("Variable: " + t + " " + name);
+                  
               CUP$parser$result = parser.getSymbolFactory().newSymbol("variable_decl",6, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -358,7 +442,9 @@ class CUP$parser$actions {
           case 12: // method_decls ::= 
             {
               Object RESULT =null;
-
+		 
+                     parser.addToTree("<method_decls> -> ε");
+                 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("method_decls",7, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -376,7 +462,9 @@ class CUP$parser$actions {
           case 14: // method_decls_tail ::= 
             {
               Object RESULT =null;
-
+		 
+                          parser.addToTree("<method_decls_tail> -> ε");
+                      
               CUP$parser$result = parser.getSymbolFactory().newSymbol("method_decls_tail",8, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -385,7 +473,12 @@ class CUP$parser$actions {
           case 15: // method_decl ::= method_header method_body 
             {
               Object RESULT =null;
-
+		 
+                    parser.enterProduction("method_decl");
+                    parser.addToTree("<method_header>");
+                    parser.addToTree("<method_body>");
+                    parser.exitProduction();
+                
               CUP$parser$result = parser.getSymbolFactory().newSymbol("method_decl",9, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -403,7 +496,24 @@ class CUP$parser$actions {
 		int nameleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).left;
 		int nameright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).right;
 		String name = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-3)).value;
-		 System.out.println("Method: " + m + " " + t + " " + name); 
+		int lpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int lpright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object lp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int rpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int rpright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object rp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                      parser.enterProduction("method_header");
+                      parser.addToTree("<modifier> (" + m + ")");
+                      parser.addToTree("<type> (" + t + ")");
+                      parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                      parser.addTerminal("LPAREN (\"(\")");
+                      parser.addToTree("<parameters>");
+                      parser.addTerminal("RPAREN (\")\")");
+                      parser.exitProduction();
+                      
+                      System.out.println("Method: " + m + " " + t + " " + name);
+                  
               CUP$parser$result = parser.getSymbolFactory().newSymbol("method_header",10, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -451,7 +561,14 @@ class CUP$parser$actions {
 		int nameleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
 		int nameright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
 		String name = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
-		 System.out.println("Parameter: " + name); 
+		 
+                   parser.enterProduction("parameters");
+                   parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                   parser.addToTree("<parameters_tail>");
+                   parser.exitProduction();
+                   
+                   System.out.println("Parameter: " + name);
+               
               CUP$parser$result = parser.getSymbolFactory().newSymbol("parameters",14, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -460,7 +577,9 @@ class CUP$parser$actions {
           case 22: // parameters ::= 
             {
               Object RESULT =null;
-
+		 
+                   parser.addToTree("<parameters> -> ε");
+               
               CUP$parser$result = parser.getSymbolFactory().newSymbol("parameters",14, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -469,10 +588,18 @@ class CUP$parser$actions {
           case 23: // parameters_tail ::= COMMA IDENTIFIER parameters_tail 
             {
               Object RESULT =null;
+		int cleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int cright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object c = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
 		int nameleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
 		int nameright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
 		String name = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
-		 System.out.println("Parameter: " + name); 
+		 
+                        parser.addTerminal("COMMA (\",\")");
+                        parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                        
+                        System.out.println("Parameter: " + name);
+                    
               CUP$parser$result = parser.getSymbolFactory().newSymbol("parameters_tail",15, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -481,7 +608,9 @@ class CUP$parser$actions {
           case 24: // parameters_tail ::= 
             {
               Object RESULT =null;
-
+		 
+                        parser.addToTree("<parameters_tail> -> ε");
+                    
               CUP$parser$result = parser.getSymbolFactory().newSymbol("parameters_tail",15, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -490,7 +619,19 @@ class CUP$parser$actions {
           case 25: // method_body ::= BEGIN statements END 
             {
               Object RESULT =null;
-
+		int bleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int bright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object b = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int eleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object e = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                    parser.enterProduction("method_body");
+                    parser.addTerminal("BEGIN (\"[b\")");
+                    parser.addToTree("<statements>");
+                    parser.addTerminal("END (\"[e\")");
+                    parser.exitProduction();
+                
               CUP$parser$result = parser.getSymbolFactory().newSymbol("method_body",11, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -508,7 +649,9 @@ class CUP$parser$actions {
           case 27: // statements ::= 
             {
               Object RESULT =null;
-
+		 
+                   parser.addToTree("<statements> -> ε");
+               
               CUP$parser$result = parser.getSymbolFactory().newSymbol("statements",16, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -526,7 +669,9 @@ class CUP$parser$actions {
           case 29: // statements_tail ::= 
             {
               Object RESULT =null;
-
+		 
+                        parser.addToTree("<statements_tail> -> ε");
+                    
               CUP$parser$result = parser.getSymbolFactory().newSymbol("statements_tail",17, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -538,10 +683,23 @@ class CUP$parser$actions {
 		int idleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).left;
 		int idright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)).right;
 		String id = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-3)).value;
+		int aleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int aright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object a = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
 		int exprleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
 		int exprright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
 		String expr = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
+		int sleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int sright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object s = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		 
+                  parser.enterProduction("statement (assignment)");
+                  parser.addTerminal(id, "IDENTIFIER");  // FIX: id is String
+                  parser.addTerminal("ASSIGN (\"=\")");
+                  parser.addToTree("<expression>");
+                  parser.addTerminal("SEMICOLON (\";\")");
+                  parser.exitProduction();
+                  
                   parser.codeGen.emit(id + " = " + expr);
                   System.out.println("Assignment statement");
               
@@ -553,7 +711,35 @@ class CUP$parser$actions {
           case 31: // statement ::= IF_KW LPAREN condition RPAREN statements ELSE_KW statements END 
             {
               Object RESULT =null;
-		 System.out.println("If-else statement"); 
+		int ileft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-7)).left;
+		int iright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-7)).right;
+		Object i = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-7)).value;
+		int lpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-6)).left;
+		int lpright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-6)).right;
+		Object lp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-6)).value;
+		int rpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).left;
+		int rpright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).right;
+		Object rp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-4)).value;
+		int elleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int elright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object el = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int eleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object e = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                  parser.enterProduction("statement (if-else)");
+                  parser.addTerminal("IF_KW (\"[i\")");
+                  parser.addTerminal("LPAREN (\"(\")");
+                  parser.addToTree("<condition>");
+                  parser.addTerminal("RPAREN (\")\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("ELSE_KW (\"[l\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("END (\"[e\")");
+                  parser.exitProduction();
+                  
+                  System.out.println("If-else statement");
+              
               CUP$parser$result = parser.getSymbolFactory().newSymbol("statement",18, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-7)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -562,7 +748,30 @@ class CUP$parser$actions {
           case 32: // statement ::= IF_KW LPAREN condition RPAREN statements END 
             {
               Object RESULT =null;
-		 System.out.println("If statement"); 
+		int ileft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)).left;
+		int iright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)).right;
+		Object i = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-5)).value;
+		int lpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).left;
+		int lpright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)).right;
+		Object lp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-4)).value;
+		int rpleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
+		int rpright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
+		Object rp = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int eleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
+		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
+		Object e = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
+		 
+                  parser.enterProduction("statement (if)");
+                  parser.addTerminal("IF_KW (\"[i\")");
+                  parser.addTerminal("LPAREN (\"(\")");
+                  parser.addToTree("<condition>");
+                  parser.addTerminal("RPAREN (\")\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("END (\"[e\")");
+                  parser.exitProduction();
+                  
+                  System.out.println("If statement");
+              
               CUP$parser$result = parser.getSymbolFactory().newSymbol("statement",18, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -574,10 +783,19 @@ class CUP$parser$actions {
 		int e1left = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
 		int e1right = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
 		String e1 = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int pleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
+		int pright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
+		Object p = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
 		int tleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int tright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String t = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		
+                   parser.enterProduction("expression (addition)");
+                   parser.addToTree("<expression> (" + e1 + ")");
+                   parser.addTerminal("PLUS (\"+\")");
+                   parser.addToTree("<term> (" + t + ")");
+                   parser.exitProduction();
+                   
                    String temp = parser.codeGen.newTemp();
                    parser.codeGen.emit(temp + " = " + e1 + " + " + t);
                    RESULT = temp;
@@ -593,7 +811,9 @@ class CUP$parser$actions {
 		int tleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int tright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String t = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 RESULT = t; 
+		 
+                   RESULT = t;
+               
               CUP$parser$result = parser.getSymbolFactory().newSymbol("expression",19, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -605,10 +825,19 @@ class CUP$parser$actions {
 		int tleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).left;
 		int tright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)).right;
 		String t = (String)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-2)).value;
+		int mleft = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).left;
+		int mright = ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)).right;
+		Object m = (Object)((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-1)).value;
 		int fleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int fright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String f = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		
+             parser.enterProduction("term (multiplication)");
+             parser.addToTree("<term> (" + t + ")");
+             parser.addTerminal("MULTIPLY (\"*\")");
+             parser.addToTree("<factor> (" + f + ")");
+             parser.exitProduction();
+             
              String temp = parser.codeGen.newTemp();
              parser.codeGen.emit(temp + " = " + t + " * " + f);
              RESULT = temp;
@@ -624,7 +853,9 @@ class CUP$parser$actions {
 		int fleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int fright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String f = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 RESULT = f; 
+		 
+             RESULT = f;
+         
               CUP$parser$result = parser.getSymbolFactory().newSymbol("term",20, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -636,7 +867,9 @@ class CUP$parser$actions {
 		int nleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int nright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String n = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 RESULT = n; 
+		 
+               RESULT = n;
+           
               CUP$parser$result = parser.getSymbolFactory().newSymbol("factor",21, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -651,7 +884,18 @@ class CUP$parser$actions {
 		int ntleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int ntright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String nt = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 RESULT = d + nt; 
+		 
+            parser.enterProduction("num");
+            parser.addTerminal(d, "DIGIT");  // FIX: d is String
+            if (!nt.equals("")) {
+                parser.addToTree("<num_tail> (" + nt + ")");
+            } else {
+                parser.addToTree("<num_tail> -> ε");
+            }
+            parser.exitProduction();
+            
+            RESULT = d + nt;
+        
               CUP$parser$result = parser.getSymbolFactory().newSymbol("num",22, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -666,7 +910,9 @@ class CUP$parser$actions {
 		int ntleft = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int ntright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String nt = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 RESULT = d + nt; 
+		 
+                 RESULT = d + nt;
+             
               CUP$parser$result = parser.getSymbolFactory().newSymbol("num_tail",23, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -675,7 +921,9 @@ class CUP$parser$actions {
           case 40: // num_tail ::= 
             {
               String RESULT =null;
-		 RESULT = ""; 
+		 
+                 RESULT = "";
+             
               CUP$parser$result = parser.getSymbolFactory().newSymbol("num_tail",23, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -690,7 +938,15 @@ class CUP$parser$actions {
 		int e2left = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).left;
 		int e2right = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		String e2 = (String)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
-		 System.out.println("Condition"); 
+		 
+                  parser.enterProduction("condition");
+                  parser.addToTree("<expression> (" + e1 + ")");
+                  parser.addToTree("<relop>");
+                  parser.addToTree("<expression> (" + e2 + ")");
+                  parser.exitProduction();
+                  
+                  System.out.println("Condition");
+              
               CUP$parser$result = parser.getSymbolFactory().newSymbol("condition",24, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -699,7 +955,7 @@ class CUP$parser$actions {
           case 42: // relop ::= LESS_THAN 
             {
               Object RESULT =null;
-
+		 parser.addTerminal("LESS_THAN (\"lal\")"); 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("relop",25, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -708,7 +964,7 @@ class CUP$parser$actions {
           case 43: // relop ::= GREATER_THAN 
             {
               Object RESULT =null;
-
+		 parser.addTerminal("GREATER_THAN (\"lag\")"); 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("relop",25, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -717,7 +973,7 @@ class CUP$parser$actions {
           case 44: // relop ::= LESS_EQUAL 
             {
               Object RESULT =null;
-
+		 parser.addTerminal("LESS_EQUAL (\"lae\")"); 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("relop",25, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;
@@ -726,7 +982,7 @@ class CUP$parser$actions {
           case 45: // relop ::= NOT_EQUAL 
             {
               Object RESULT =null;
-
+		 parser.addTerminal("NOT_EQUAL (\"lan\")"); 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("relop",25, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
           return CUP$parser$result;

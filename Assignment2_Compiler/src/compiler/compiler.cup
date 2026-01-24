@@ -1,9 +1,43 @@
 package compiler;
 
 import java_cup.runtime.*;
+import java.util.ArrayList;
 
 parser code {:
     public CodeGenerator codeGen = new CodeGenerator();
+    private StringBuilder parseTree = new StringBuilder();
+    private int indentLevel = 0;
+    
+    private void addToTree(String text) {
+        for (int i = 0; i < indentLevel; i++) {
+            parseTree.append("  ");
+        }
+        parseTree.append(text).append("\n");
+    }
+    
+    private void enterProduction(String production) {
+        addToTree("<" + production + ">");
+        indentLevel++;
+    }
+    
+    private void exitProduction() {
+        indentLevel--;
+    }
+    
+    // FIX: Changed parameter type from Symbol to String
+    private void addTerminal(String value, String name) {
+        addToTree("Terminal: " + name + " (\"" + value + "\")");
+    }
+    
+    private void addTerminal(String name) {
+        addToTree("Terminal: " + name);
+    }
+    
+    public void printParseTree() {
+        System.out.println("\n========== PARSE TREE ==========");
+        System.out.println(parseTree.toString());
+        System.out.println("================================\n");
+    }
     
     public void syntax_error(Symbol cur_token) {
         report_error("Syntax error at line " + (cur_token.left+1) + 
@@ -37,9 +71,17 @@ precedence left MULTIPLY;
 
 start with program;
 
-program ::= STUDENT_CODE BEGIN classes END
+program ::= STUDENT_CODE:s BEGIN:b classes END:e
             {: 
+                parser.enterProduction("program");
+                parser.addTerminal("STUDENT_CODE (\"467\")");
+                parser.addTerminal("BEGIN (\"[b\")");
+                parser.addToTree("<classes>");
+                parser.addTerminal("END (\"[e\")");
+                parser.exitProduction();
+                
                 System.out.println("\nProgram parsed successfully!");
+                parser.printParseTree();
                 parser.codeGen.printCode();
             :}
           ;
@@ -49,37 +91,87 @@ classes ::= class_decl classes_tail
 
 classes_tail ::= class_decl classes_tail
                | /* empty */
+                 {: 
+                     parser.addToTree("<classes_tail> -> ε");
+                 :}
                ;
 
-class_decl ::= CLASS_KW IDENTIFIER:name variable_decls method_decls END
-               {: System.out.println("Class: " + name); :}
+class_decl ::= CLASS_KW:c IDENTIFIER:name variable_decls method_decls END:e
+               {: 
+                   parser.enterProduction("class");
+                   parser.addTerminal("CLASS_KW (\"[c\")");
+                   parser.addTerminal(name, "IDENTIFIER");  // FIX: name is already a String
+                   parser.addToTree("<variable_decls>");
+                   parser.addToTree("<method_decls>");
+                   parser.addTerminal("END (\"[e\")");
+                   parser.exitProduction();
+                   
+                   System.out.println("Class: " + name);
+               :}
              ;
 
 variable_decls ::= variable_decl variable_decls_tail
                  | /* empty */
+                   {: 
+                       parser.addToTree("<variable_decls> -> ε");
+                   :}
                  ;
 
 variable_decls_tail ::= variable_decl variable_decls_tail
                       | /* empty */
+                        {: 
+                            parser.addToTree("<variable_decls_tail> -> ε");
+                        :}
                       ;
 
-variable_decl ::= type_spec:t IDENTIFIER:name SEMICOLON
-                  {: System.out.println("Variable: " + t + " " + name); :}
+variable_decl ::= type_spec:t IDENTIFIER:name SEMICOLON:s
+                  {: 
+                      parser.enterProduction("variable_decl");
+                      parser.addToTree("<type> (" + t + ")");
+                      parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                      parser.addTerminal("SEMICOLON (\";\")");
+                      parser.exitProduction();
+                      
+                      System.out.println("Variable: " + t + " " + name);
+                  :}
                 ;
 
 method_decls ::= method_decl method_decls_tail
                | /* empty */
+                 {: 
+                     parser.addToTree("<method_decls> -> ε");
+                 :}
                ;
 
 method_decls_tail ::= method_decl method_decls_tail
                     | /* empty */
+                      {: 
+                          parser.addToTree("<method_decls_tail> -> ε");
+                      :}
                     ;
 
 method_decl ::= method_header method_body
+                {: 
+                    parser.enterProduction("method_decl");
+                    parser.addToTree("<method_header>");
+                    parser.addToTree("<method_body>");
+                    parser.exitProduction();
+                :}
               ;
 
-method_header ::= modifier:m type_spec:t IDENTIFIER:name LPAREN parameters RPAREN
-                  {: System.out.println("Method: " + m + " " + t + " " + name); :}
+method_header ::= modifier:m type_spec:t IDENTIFIER:name LPAREN:lp parameters RPAREN:rp
+                  {: 
+                      parser.enterProduction("method_header");
+                      parser.addToTree("<modifier> (" + m + ")");
+                      parser.addToTree("<type> (" + t + ")");
+                      parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                      parser.addTerminal("LPAREN (\"(\")");
+                      parser.addToTree("<parameters>");
+                      parser.addTerminal("RPAREN (\")\")");
+                      parser.exitProduction();
+                      
+                      System.out.println("Method: " + m + " " + t + " " + name);
+                  :}
                 ;
 
 modifier ::= PUB {: RESULT = "pub"; :}
@@ -91,77 +183,184 @@ type_spec ::= INT {: RESULT = "int"; :}
             ;
 
 parameters ::= IDENTIFIER:name parameters_tail
-               {: System.out.println("Parameter: " + name); :}
+               {: 
+                   parser.enterProduction("parameters");
+                   parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                   parser.addToTree("<parameters_tail>");
+                   parser.exitProduction();
+                   
+                   System.out.println("Parameter: " + name);
+               :}
              | /* empty */
+               {: 
+                   parser.addToTree("<parameters> -> ε");
+               :}
              ;
 
-parameters_tail ::= COMMA IDENTIFIER:name parameters_tail
-                    {: System.out.println("Parameter: " + name); :}
+parameters_tail ::= COMMA:c IDENTIFIER:name parameters_tail
+                    {: 
+                        parser.addTerminal("COMMA (\",\")");
+                        parser.addTerminal(name, "IDENTIFIER");  // FIX: name is String
+                        
+                        System.out.println("Parameter: " + name);
+                    :}
                   | /* empty */
+                    {: 
+                        parser.addToTree("<parameters_tail> -> ε");
+                    :}
                   ;
 
-method_body ::= BEGIN statements END
+method_body ::= BEGIN:b statements END:e
+                {: 
+                    parser.enterProduction("method_body");
+                    parser.addTerminal("BEGIN (\"[b\")");
+                    parser.addToTree("<statements>");
+                    parser.addTerminal("END (\"[e\")");
+                    parser.exitProduction();
+                :}
               ;
 
 statements ::= statement statements_tail
              | /* empty */
+               {: 
+                   parser.addToTree("<statements> -> ε");
+               :}
              ;
 
 statements_tail ::= statement statements_tail
                   | /* empty */
+                    {: 
+                        parser.addToTree("<statements_tail> -> ε");
+                    :}
                   ;
 
-statement ::= IDENTIFIER:id ASSIGN expression:expr SEMICOLON
+statement ::= IDENTIFIER:id ASSIGN:a expression:expr SEMICOLON:s
               {: 
+                  parser.enterProduction("statement (assignment)");
+                  parser.addTerminal(id, "IDENTIFIER");  // FIX: id is String
+                  parser.addTerminal("ASSIGN (\"=\")");
+                  parser.addToTree("<expression>");
+                  parser.addTerminal("SEMICOLON (\";\")");
+                  parser.exitProduction();
+                  
                   parser.codeGen.emit(id + " = " + expr);
                   System.out.println("Assignment statement");
               :}
-            | IF_KW LPAREN condition RPAREN statements ELSE_KW statements END
-              {: System.out.println("If-else statement"); :}
-            | IF_KW LPAREN condition RPAREN statements END
-              {: System.out.println("If statement"); :}
+            | IF_KW:i LPAREN:lp condition RPAREN:rp statements ELSE_KW:el statements END:e
+              {: 
+                  parser.enterProduction("statement (if-else)");
+                  parser.addTerminal("IF_KW (\"[i\")");
+                  parser.addTerminal("LPAREN (\"(\")");
+                  parser.addToTree("<condition>");
+                  parser.addTerminal("RPAREN (\")\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("ELSE_KW (\"[l\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("END (\"[e\")");
+                  parser.exitProduction();
+                  
+                  System.out.println("If-else statement");
+              :}
+            | IF_KW:i LPAREN:lp condition RPAREN:rp statements END:e
+              {: 
+                  parser.enterProduction("statement (if)");
+                  parser.addTerminal("IF_KW (\"[i\")");
+                  parser.addTerminal("LPAREN (\"(\")");
+                  parser.addToTree("<condition>");
+                  parser.addTerminal("RPAREN (\")\")");
+                  parser.addToTree("<statements>");
+                  parser.addTerminal("END (\"[e\")");
+                  parser.exitProduction();
+                  
+                  System.out.println("If statement");
+              :}
             ;
 
-expression ::= expression:e1 PLUS term:t
+expression ::= expression:e1 PLUS:p term:t
                {:
+                   parser.enterProduction("expression (addition)");
+                   parser.addToTree("<expression> (" + e1 + ")");
+                   parser.addTerminal("PLUS (\"+\")");
+                   parser.addToTree("<term> (" + t + ")");
+                   parser.exitProduction();
+                   
                    String temp = parser.codeGen.newTemp();
                    parser.codeGen.emit(temp + " = " + e1 + " + " + t);
                    RESULT = temp;
                :}
              | term:t
-               {: RESULT = t; :}
+               {: 
+                   RESULT = t;
+               :}
              ;
 
-term ::= term:t MULTIPLY factor:f
+term ::= term:t MULTIPLY:m factor:f
          {:
+             parser.enterProduction("term (multiplication)");
+             parser.addToTree("<term> (" + t + ")");
+             parser.addTerminal("MULTIPLY (\"*\")");
+             parser.addToTree("<factor> (" + f + ")");
+             parser.exitProduction();
+             
              String temp = parser.codeGen.newTemp();
              parser.codeGen.emit(temp + " = " + t + " * " + f);
              RESULT = temp;
          :}
        | factor:f
-         {: RESULT = f; :}
+         {: 
+             RESULT = f;
+         :}
        ;
 
 factor ::= num:n
-           {: RESULT = n; :}
+           {: 
+               RESULT = n;
+           :}
          ;
 
 num ::= DIGIT:d num_tail:nt
-        {: RESULT = d + nt; :}
+        {: 
+            parser.enterProduction("num");
+            parser.addTerminal(d, "DIGIT");  // FIX: d is String
+            if (!nt.equals("")) {
+                parser.addToTree("<num_tail> (" + nt + ")");
+            } else {
+                parser.addToTree("<num_tail> -> ε");
+            }
+            parser.exitProduction();
+            
+            RESULT = d + nt;
+        :}
       ;
 
 num_tail ::= DIGIT:d num_tail:nt
-             {: RESULT = d + nt; :}
+             {: 
+                 RESULT = d + nt;
+             :}
            | /* empty */
-             {: RESULT = ""; :}
+             {: 
+                 RESULT = "";
+             :}
            ;
 
 condition ::= expression:e1 relop expression:e2
-              {: System.out.println("Condition"); :}
+              {: 
+                  parser.enterProduction("condition");
+                  parser.addToTree("<expression> (" + e1 + ")");
+                  parser.addToTree("<relop>");
+                  parser.addToTree("<expression> (" + e2 + ")");
+                  parser.exitProduction();
+                  
+                  System.out.println("Condition");
+              :}
             ;
 
 relop ::= LESS_THAN 
+          {: parser.addTerminal("LESS_THAN (\"lal\")"); :}
         | GREATER_THAN 
+          {: parser.addTerminal("GREATER_THAN (\"lag\")"); :}
         | LESS_EQUAL 
+          {: parser.addTerminal("LESS_EQUAL (\"lae\")"); :}
         | NOT_EQUAL 
+          {: parser.addTerminal("NOT_EQUAL (\"lan\")"); :}
         ;
